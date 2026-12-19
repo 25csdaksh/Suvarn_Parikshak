@@ -105,4 +105,14 @@ describe('Suvarn_Parikshak Gold Purity Calculation Engine (Fixed Diesel Density 
     assert.equal(res.dieselDensity, 0.84);
     assert.equal(res.calculatedDensity, 20 * 0.84);
   });
+
+  it('15. Example: Normal=10g, Submerged=9.48g -> WeightLoss=0.52, Density=16.153846... (K20 - 834/1000)', () => {
+    const res = calculateGoldDensity({ normalWeight: 10, submergedWeight: 9.48 });
+    assert.ok(Math.abs(res.weightLoss - 0.52) < 1e-12);
+    assert.ok(Math.abs(res.calculatedDensity - (10 / 0.52) * 0.84) < 1e-12);
+    assert.equal(res.dieselDensity, 0.84);
+    assert.equal(res.matchingStatus, 'EXACT_MATCH');
+    assert.equal(res.matchedKarat, 'K20');
+    assert.equal(res.goldContent, '834/1000');
+  });
 });
