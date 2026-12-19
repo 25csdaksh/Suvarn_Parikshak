@@ -1,3 +1,5 @@
+const DIESEL_DENSITY = 0.84;
+
 const DEFAULT_GOLD_REFERENCES = [
   { karat: 'K24', goldContent: '1000/1000', minimumDensity: 19.13, maximumDensity: 19.51 },
   { karat: 'K22', goldContent: '916/1000', minimumDensity: 17.45, maximumDensity: 18.24 },
@@ -10,10 +12,9 @@ const DEFAULT_GOLD_REFERENCES = [
 /**
  * Validates calculation inputs and throws a descriptive error if invalid.
  */
-function validateCalculationInputs({ normalWeight, submergedWeight, dieselDensity }) {
+function validateCalculationInputs({ normalWeight, submergedWeight }) {
   const nw = Number(normalWeight);
   const sw = Number(submergedWeight);
-  const dd = Number(dieselDensity);
 
   if (!Number.isFinite(nw) || nw <= 0) {
     throw new Error('Normal weight must be a positive number greater than zero.');
@@ -23,15 +24,11 @@ function validateCalculationInputs({ normalWeight, submergedWeight, dieselDensit
     throw new Error('Submerged diesel weight must be a positive number greater than zero.');
   }
 
-  if (!Number.isFinite(dd) || dd <= 0) {
-    throw new Error('Diesel density must be a positive configured value greater than zero.');
-  }
-
   if (sw >= nw) {
     throw new Error('Submerged diesel weight must be strictly lower than normal weight.');
   }
 
-  return { nw, sw, dd };
+  return { nw, sw, dd: DIESEL_DENSITY };
 }
 
 /**
@@ -39,8 +36,8 @@ function validateCalculationInputs({ normalWeight, submergedWeight, dieselDensit
  * Weight Loss = W_air - W_diesel
  * Gold Density = (W_air / Weight Loss) * rho_diesel
  */
-function calculateGoldDensity({ normalWeight, submergedWeight, dieselDensity }, references = DEFAULT_GOLD_REFERENCES) {
-  const { nw, sw, dd } = validateCalculationInputs({ normalWeight, submergedWeight, dieselDensity });
+function calculateGoldDensity({ normalWeight, submergedWeight }, references = DEFAULT_GOLD_REFERENCES) {
+  const { nw, sw, dd } = validateCalculationInputs({ normalWeight, submergedWeight });
 
   const weightLoss = nw - sw;
   const calculatedDensity = (nw / weightLoss) * dd;
@@ -83,6 +80,7 @@ function calculateGoldDensity({ normalWeight, submergedWeight, dieselDensity }, 
 }
 
 module.exports = {
+  DIESEL_DENSITY,
   DEFAULT_GOLD_REFERENCES,
   validateCalculationInputs,
   calculateGoldDensity,

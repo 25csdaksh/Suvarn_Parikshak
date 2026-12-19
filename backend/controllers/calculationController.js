@@ -5,23 +5,11 @@ const { calculateGoldDensity } = require('../services/calculationService');
 
 exports.createCalculation = async (req, res, next) => {
   try {
-    const { normalWeight, submergedWeight, dieselDensity: bodyDieselDensity, notes } = req.body;
-
-    // Use provided dieselDensity or fall back to configured Settings value (never silently assume an unverified value)
-    let dieselDensity = bodyDieselDensity;
-    if (dieselDensity === undefined || dieselDensity === null || dieselDensity === '') {
-      const settings = await Settings.findOne();
-      if (!settings || settings.dieselDensity === null || settings.dieselDensity === undefined) {
-        return res.status(400).json({
-          message: 'Diesel density is not configured. Please enter a measured diesel density or configure it in Settings.',
-        });
-      }
-      dieselDensity = settings.dieselDensity;
-    }
+    const { normalWeight, submergedWeight, notes } = req.body;
 
     const references = await GoldReference.find().sort({ minimumDensity: -1 }).lean();
     const result = calculateGoldDensity(
-      { normalWeight, submergedWeight, dieselDensity },
+      { normalWeight, submergedWeight },
       references.length > 0 ? references : undefined
     );
 

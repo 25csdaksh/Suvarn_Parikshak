@@ -1,29 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Calculator, RotateCcw, AlertCircle } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import ResultCard from '../components/ResultCard';
 
 export default function CalculatorPage() {
-  const { user, settings } = useAuth();
+  const { settings } = useAuth();
   const [normalWeight, setNormalWeight] = useState('');
   const [submergedWeight, setSubmergedWeight] = useState('');
-  const [dieselDensity, setDieselDensity] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
 
-  useEffect(() => {
-    if (settings?.dieselDensity) {
-      setDieselDensity(String(settings.dieselDensity));
-    }
-  }, [settings]);
-
   const validateInputs = () => {
     const nw = Number(normalWeight);
     const sw = Number(submergedWeight);
-    const dd = Number(dieselDensity);
 
     if (!normalWeight || !Number.isFinite(nw) || nw <= 0) {
       return 'Normal Weight must be a positive number greater than zero.';
@@ -33,9 +25,6 @@ export default function CalculatorPage() {
     }
     if (sw >= nw) {
       return 'Submerged Diesel Weight must be strictly lower than Normal Weight.';
-    }
-    if (!dieselDensity || !Number.isFinite(dd) || dd <= 0) {
-      return 'Diesel Density must be configured or entered as a positive value (g/cm³).';
     }
     return null;
   };
@@ -55,7 +44,6 @@ export default function CalculatorPage() {
       const { data } = await api.post('/calculations', {
         normalWeight: Number(normalWeight),
         submergedWeight: Number(submergedWeight),
-        dieselDensity: Number(dieselDensity),
         notes,
       });
       setResult(data);
@@ -72,11 +60,6 @@ export default function CalculatorPage() {
     setNotes('');
     setError('');
     setResult(null);
-    if (settings?.dieselDensity) {
-      setDieselDensity(String(settings.dieselDensity));
-    } else {
-      setDieselDensity('');
-    }
   };
 
   return (
@@ -88,16 +71,6 @@ export default function CalculatorPage() {
         </p>
       </div>
 
-      {!settings?.dieselDensity && (
-        <div className="alert alert-warning">
-          <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-          <div>
-            <strong>Diesel Density Not Configured:</strong> No default diesel density is saved in Settings.
-            Please enter the measured diesel density below (or ask an Admin to configure it in Settings).
-          </div>
-        </div>
-      )}
-
       <div className="card">
         {error && (
           <div className="alert alert-error">
@@ -107,7 +80,7 @@ export default function CalculatorPage() {
         )}
 
         <form onSubmit={handleCalculate}>
-          <div className="grid grid-3">
+          <div className="grid grid-2">
             <div className="form-group">
               <label className="form-label" htmlFor="normalWeight">
                 Normal Weight ({settings.weightUnit || 'g'})
@@ -142,31 +115,6 @@ export default function CalculatorPage() {
                 required
               />
               <span className="form-hint">Apparent weight displayed while suspended in diesel.</span>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label" htmlFor="dieselDensity">
-                Diesel Density (g/cm³)
-              </label>
-              <input
-                id="dieselDensity"
-                type="number"
-                step="any"
-                min="0.0001"
-                className="form-input"
-                placeholder="e.g. 0.830"
-                value={dieselDensity}
-                onChange={(e) => setDieselDensity(e.target.value)}
-                readOnly={user?.role !== 'admin' && Boolean(settings?.dieselDensity)}
-                required
-              />
-              <span className="form-hint">
-                {user?.role === 'admin'
-                  ? 'Measured density of diesel used for testing.'
-                  : settings?.dieselDensity
-                  ? 'Locked to Admin-configured diesel density.'
-                  : 'Enter measured diesel density.'}
-              </span>
             </div>
           </div>
 
