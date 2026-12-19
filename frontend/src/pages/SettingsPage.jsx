@@ -84,21 +84,17 @@ export default function SettingsPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="dieselDensity">
-              Configured Diesel Density (g/cm³)
+              Diesel Density (g/cm³)
             </label>
             <input
               id="dieselDensity"
-              type="number"
-              step="any"
-              min="0.0001"
+              type="text"
               className="form-input"
-              placeholder="e.g. 0.830 (leave blank if unverified)"
-              value={dieselDensity}
-              onChange={(e) => setDieselDensity(e.target.value)}
-              disabled={!isAdmin}
+              value="0.84 (Fixed)"
+              disabled
             />
             <span className="form-hint">
-              Set the verified hydrometer-measured density of your testing diesel.
+              Diesel density is permanently fixed at 0.84 g/cm³ in the calculation engine.
             </span>
           </div>
 

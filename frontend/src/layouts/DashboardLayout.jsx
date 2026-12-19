@@ -96,9 +96,7 @@ export default function DashboardLayout() {
           </button>
           <div style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
             Diesel Density:{' '}
-            <strong style={{ color: settings?.dieselDensity ? 'var(--text)' : 'var(--error)' }}>
-              {settings?.dieselDensity ? `${settings.dieselDensity} g/cm³` : 'Not Configured'}
-            </strong>
+            <strong style={{ color: 'var(--text)' }}>0.84 g/cm³ (Fixed)</strong>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span className="badge badge-gold">{user?.role?.toUpperCase()}</span>

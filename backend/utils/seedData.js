@@ -39,7 +39,7 @@ async function seedDatabase() {
   if (settingsCount === 0) {
     await Settings.create({
       appName: 'Suvarn_Parikshak',
-      dieselDensity: null, // Must be explicitly configured by authorized user
+      dieselDensity: 0.84,
       weightUnit: 'g',
       densityPrecision: 2,
     });
